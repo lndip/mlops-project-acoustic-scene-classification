@@ -1,0 +1,144 @@
+# *********************************
+# *********************************
+# 
+# File: settings/model/dnn_model/asc/crnn.yaml
+#
+# Default settings for DNN model.
+#
+# *********************************
+# *********************************
+#
+# -----------------------------------
+_target_: "src.model.CRNN"
+
+cnn_blocks:
+  - _target_: "src.model.modules.CnnBlock"
+    cnn:
+      _target_: "torch.nn.Conv2d"
+      in_channels: 1
+      out_channels: 8
+      kernel_size: [3, 3]
+      stride: [2, 2]
+      padding: [1, 1]
+    norm:
+      _target_: "torch.nn.BatchNorm2d"
+      num_features: 8
+    activation:
+      _target_: "torch.nn.ReLU"
+      inplace: true
+    use_residual: true
+  
+  # - _target_: "src.model.modules.CnnBlock"
+  #   cnn:
+  #     _target_: "torch.nn.Conv2d"
+  #     in_channels: 8
+  #     out_channels: 8
+  #     kernel_size: [3, 3]
+  #     stride: [1, 1]
+  #     padding: [1, 1]
+  #   norm:
+  #     _target_: "torch.nn.BatchNorm2d"
+  #     num_features: 8
+  #   activation:
+  #     _target_: "torch.nn.ReLU"
+  #     inplace: true
+  #   use_residual: true
+
+  - _target_: "src.model.modules.CnnBlock"
+    cnn:
+      _target_: "torch.nn.Conv2d"
+      in_channels: 8
+      out_channels: 16
+      kernel_size: [3, 3]
+      stride: [2, 2]
+      padding: [1, 1]
+    norm:
+      _target_: "torch.nn.BatchNorm2d"
+      num_features: 16
+    activation:
+      _target_: "torch.nn.ReLU"
+      inplace: true
+    use_residual: true
+
+  # - _target_: "src.model.modules.CnnBlock"
+  #   cnn:
+  #     _target_: "torch.nn.Conv2d"
+  #     in_channels: 16
+  #     out_channels: 16
+  #     kernel_size: [3, 3]
+  #     stride: [1, 1]
+  #     padding: [1, 1]
+  #   norm:
+  #     _target_: "torch.nn.BatchNorm2d"
+  #     num_features: 16
+  #   activation:
+  #     _target_: "torch.nn.ReLU"
+  #     inplace: true
+  #   use_residual: true
+
+  - _target_: "src.model.modules.CnnBlock"
+    cnn:
+      _target_: "torch.nn.Conv2d"
+      in_channels: 16
+      out_channels: 32
+      kernel_size: [3, 3]
+      stride: [2, 2]
+      padding: [1, 1]
+    norm:
+      _target_: "torch.nn.BatchNorm2d"
+      num_features: 32
+    activation:
+      _target_: "torch.nn.ReLU"
+      inplace: true
+    use_residual: true
+
+  # - _target_: "src.model.modules.CnnBlock"
+  #   cnn:
+  #     _target_: "torch.nn.Conv2d"
+  #     in_channels: 32
+  #     out_channels: 32
+  #     kernel_size: [3, 3]
+  #     stride: [1, 1]
+  #     padding: [1, 1]
+  #   norm:
+  #     _target_: "torch.nn.BatchNorm2d"
+  #     num_features: 32
+  #   activation:
+  #     _target_: "torch.nn.ReLU"
+  #     inplace: true
+  #   use_residual: true
+
+rnn_layer:
+  _target_: "torch.nn.RNN"
+  input_size: 256
+  hidden_size: 128
+  num_layers: 1
+  batch_first: true
+  bidirectional: false
+
+pooling_layer:
+  _target_: "src.model.modules.TemporalAttnPooling"
+  feature_dim: 128
+
+mlp_blocks:
+  - _target_: "src.model.modules.MlpBlock"
+    linear:
+      _target_: "torch.nn.Linear"
+      in_features: 128
+      out_features: 64
+    norm:
+      _target_: "torch.nn.BatchNorm1d"
+      num_features: 64
+    activation:
+      _target_: "torch.nn.ReLU"
+      inplace: true
+
+  - _target_: "src.model.modules.MlpBlock"
+    linear:
+      _target_: "torch.nn.Linear"
+      in_features: 64
+      out_features: 6
+    norm: 
+      _target_: "torch.nn.Identity"
+    activation: 
+      _target_: "torch.nn.Identity"

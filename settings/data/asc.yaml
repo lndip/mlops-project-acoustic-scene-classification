@@ -1,0 +1,28 @@
+defaults:
+  - dataset@train_dataloader.dataset: asc_dataset
+  - dataset@val_dataloader.dataset: asc_dataset
+  - dataset@test_dataloader.dataset: asc_dataset
+
+train_dataloader:
+  _target_: "torch.utils.data.DataLoader"
+  _recursive_: yes
+  batch_size: 2
+  shuffle: true
+  dataset:
+    split: "train"
+
+val_dataloader:
+  _target_: "torch.utils.data.DataLoader"
+  _recursive_: yes
+  batch_size: 2
+  shuffle: true
+  dataset:
+    split: "val"
+
+test_dataloader:
+  _target_: "torch.utils.data.DataLoader"
+  _recursive_: yes
+  batch_size: 2
+  shuffle: false
+  dataset:
+    split: "test"

@@ -1,0 +1,5 @@
+_target_: "src.transforms.MelSpectrogram"
+n_fft: 2048
+hop_length: 1024
+n_mel: 64
+sr: 22050

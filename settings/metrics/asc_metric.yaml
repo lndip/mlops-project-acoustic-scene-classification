@@ -1,0 +1,12 @@
+_target_: src.wrappers.MetricCollectionWrapper
+_recursive_: true
+metrics:
+  accuracy:
+    _target_: torchmetrics.classification.MulticlassAccuracy
+    num_classes: 6
+  f1_score:
+    _target_: torchmetrics.classification.MulticlassF1Score
+    num_classes: 6
+  confmat:
+    _target_: torchmetrics.classification.MulticlassConfusionMatrix
+    num_classes: 6
