@@ -1,0 +1,34 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+torch = "*"
+torchaudio = "*"
+torchmetrics = "*"
+rich = "*"
+numpy = "*"
+scikit-learn = "*"
+scikit-multilearn = "*"
+scipy = "*"
+pandas = "*"
+lightning = "*"
+soundfile = "*"
+librosa = "*"
+seaborn = "*"
+ipykernel = "*"
+torchcodec = "*"
+jupyter = "*"
+xgboost = "*"
+hyperopt = "*"
+prefect = "*"
+hydra-core = "*"
+mlflow = "*"
+
+[dev-packages]
+black = "*"
+ipython = "*"
+
+[requires]
+python_version = "3.11"
