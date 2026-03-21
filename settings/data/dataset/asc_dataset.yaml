@@ -1,4 +1,5 @@
 _target_: "src.data_handling.asc_dataset.ASCDataset"
 _recursive_: yes
 split: ""
-data_dir: ""
+data_dir: "${hydra:runtime.cwd}/data/raw/development"
+metadata_path: "${hydra:runtime.cwd}/data/gold/metadata.csv"

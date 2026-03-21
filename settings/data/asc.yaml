@@ -15,7 +15,7 @@ val_dataloader:
   _target_: "torch.utils.data.DataLoader"
   _recursive_: yes
   batch_size: 2
-  shuffle: true
+  shuffle: false
   dataset:
     split: "val"
 
