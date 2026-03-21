@@ -1,76 +1,41 @@
 # -*- coding: utf-8 -*-
-""" """
+"""Orchestrates the full bronze -> silver -> gold data ingestion pipeline."""
 __all__ = []
 __author__ = "Diep Luong"
 
-
-import pandas as pd
 from pathlib import Path
 from logging import getLogger
 
+from .bronze import ingest_bronze, RAW_DATA_DIR, BRONZE_DIR
+from .silver import build_silver, SILVER_DIR
+from .gold import build_gold, GOLD_DIR
+
 logger = getLogger(__name__)
 
-RAW_DATA_DIR = Path("data/raw/development")
-PROCESSED_DATA_DIR = Path("data/processed/development")
 
-PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def check_missing(df: pd.DataFrame) -> None:
-    missing = df["split"].isna().sum()
-    if missing > 0:
-        logger.warning("%d samples have no split assigned!", missing)
-
-
-def check_duplicate(df: pd.DataFrame) -> None:
-    duplicates = df["filename"].duplicated().sum()
-    if duplicates > 0:
-        raise ValueError(f"Found {duplicates} duplicate filenames across splits!")
-
-
-def build_metadata(
-    raw_data_dir: Path,
-    processed_data_dir: Path,
-    metadata_file: str = "metadata.csv",
+def run_pipeline(
+    raw_data_dir: Path = RAW_DATA_DIR,
+    bronze_dir: Path = BRONZE_DIR,
+    silver_dir: Path = SILVER_DIR,
+    gold_dir: Path = GOLD_DIR,
 ) -> None:
-    raw_meta = pd.read_csv(raw_data_dir / "meta" / "meta.csv", sep="\t")
-    logger.debug("Total samples in raw metadata: %d", len(raw_meta))
+    logger.info("=== bronze ===")
+    ingest_bronze(raw_data_dir, bronze_dir)
 
-    dev_meta = pd.read_csv(
-        raw_data_dir / "meta" / "evaluation_setup" / "fold1_train.csv", sep="\t"
-    )
-    train_meta = dev_meta.sample(frac=0.8, random_state=42)
-    val_meta = dev_meta.drop(train_meta.index)
-    eval_meta = pd.read_csv(
-        raw_data_dir / "meta" / "evaluation_setup" / "fold1_evaluate.csv", sep="\t"
-    )
+    logger.info("=== silver ===")
+    build_silver(bronze_dir, silver_dir)
 
-    train_meta["split"] = "train"
-    val_meta["split"] = "val"
-    eval_meta["split"] = "test"
+    logger.info("=== gold ===")
+    build_gold(silver_dir, gold_dir)
 
-    splits_df = pd.concat(
-        [
-            train_meta[["filename", "split"]],
-            val_meta[["filename", "split"]],
-            eval_meta[["filename", "split"]],
-        ],
-        ignore_index=True,
-    )
-    check_duplicate(splits_df)
-
-    logger.debug("Total samples in splits: %d", len(splits_df))
-
-    raw_meta = raw_meta.merge(splits_df, on="filename", how="left")
-
-    check_missing(raw_meta)
-
-    # save processed metadata
-    raw_meta.to_csv(processed_data_dir / metadata_file, index=False)
+    logger.info("Pipeline complete. Gold metadata at %s", gold_dir / "metadata.csv")
 
 
 if __name__ == "__main__":
-    build_metadata(RAW_DATA_DIR, PROCESSED_DATA_DIR)
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    run_pipeline()
 
 
 # EOF
