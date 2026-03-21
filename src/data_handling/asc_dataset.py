@@ -5,7 +5,7 @@ __author__ = "Diep Luong"
 
 
 from pathlib import Path
-from typing import Union
+from typing import Optional, Union
 from pandas import read_csv
 
 from torch import Tensor
@@ -21,18 +21,17 @@ class ASCDataset(Dataset):
         data_dir: Union[str, Path],
         *args,
         sr: int = 22050,
-        metadata_file: str = "metadata.csv",
+        metadata_path: Optional[Union[str, Path]] = None,
         **kwargs,
     ) -> None:
-
         super().__init__(*args, **kwargs)
 
-        data_dir = Path(data_dir)
-        self._data_dir = data_dir
+        self._data_dir = Path(data_dir)
         self._sr = sr
 
-        metadata = read_csv(data_dir / metadata_file)
-        self._split_metadata = metadata[metadata["split"] == split]
+        csv_path = Path(metadata_path)
+        metadata = read_csv(csv_path)
+        self._split_metadata = metadata[metadata["split"] == split].reset_index(drop=True)
 
     def __len__(
         self,
@@ -54,8 +53,8 @@ class ASCDataset(Dataset):
         idx: int,
     ) -> tuple[Tensor, int]:
         row = self._split_metadata.iloc[idx]
-        file_path = self._data_dir / row["file_path"]
-        label = row["label_id"]
+        file_path = self._data_dir / row["filename"]
+        label = row["scene_id"]
 
         audio = self._load_audio(file_path)
 
