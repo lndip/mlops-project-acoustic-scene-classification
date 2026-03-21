@@ -31,7 +31,7 @@ class Spectrogram(Module):
         self,
         x: Tensor,
     ) -> tuple[Tensor, Tensor]:
-        if x.dim > 2:
+        if x.dim() > 2:
             x = x.squeeze(1)  # (b,1,t) -> (b,t)
 
         spec = stft(
