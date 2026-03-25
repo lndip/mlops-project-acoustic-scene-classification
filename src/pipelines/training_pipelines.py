@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-
-"""
+""" """
 __all__ = []
-__author__= "Diep Luong"
+__author__ = "Diep Luong"
 
 
 import mlflow
@@ -15,7 +13,7 @@ from torch import save as pt_save, load as pt_load
 
 from src.training.training_module import TrainingModule
 from src.training.trainer import Trainer
-    
+
 
 @task(retries=2, retry_delay_seconds=10)
 def train_and_evaluate(config):
@@ -73,7 +71,8 @@ def train_and_evaluate(config):
             pt_save(module.state_dict(), best_model_path)
 
             mlflow.log_metric("best_val_loss", best_val_loss, step=epoch)
-            mlflow.log_artifact(best_model_path, artifact_path=Path("model", "best_model.pth"))
+            mlflow.log_artifact(
+                best_model_path, artifact_path="model/best_model.pth")
 
         else:
             patience_counter += 1
@@ -81,11 +80,9 @@ def train_and_evaluate(config):
                 logger.info(f"Early stopping at epoch {epoch}")
                 break
 
-    # Load best model  
+    # Load best model
     if best_model_path and Path(best_model_path).exists():
-        module.load_state_dict(
-            pt_load(best_model_path, map_location=config.device)
-        )
+        module.load_state_dict(pt_load(best_model_path, map_location=config.device))
 
     # Testing
     test_metrics = trainer.test(test_loader)
@@ -115,7 +112,10 @@ import os
 cwd = os.getcwd()
 config_path = Path(cwd) / "settings"
 
-@hydra.main(version_base=None, config_path=str(config_path), config_name="config")
+
+@hydra.main(
+    version_base=None, config_path=str(config_path), config_name="training_config"
+)
 def run_pipeline(config: DictConfig):
     training_pipeline(config)
 
@@ -124,5 +124,4 @@ if __name__ == "__main__":
     run_pipeline()
 
 
-
-#EOF
+# EOF

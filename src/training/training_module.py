@@ -5,6 +5,7 @@
 __all__ = []
 __author__= "Diep Luong"
 
+from typing import Any
 
 from torch import Tensor
 from torch.nn import Module
@@ -36,12 +37,15 @@ class TrainingModule(Module):
         self.val_metrics.to(device)
         self.test_metrics.to(device)
 
-    def forward(self, batch: tuple) -> tuple[Tensor, Tensor, Tensor]:
+    def forward(self, inputs: Any,) -> Tensor:
+        return self.model(inputs)
+
+    def forward_training(self, batch: tuple) -> tuple[Tensor, Tensor, Tensor]:
         audio, labels = batch
         audio, labels = audio.to(self.device), labels.to(self.device)
 
         _, _, mel = self.input_transform(audio)
-        logits = self.model(mel)
+        logits = self(mel)
 
         loss = self.loss_fn(logits, labels)
         return loss, logits, labels

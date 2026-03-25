@@ -29,7 +29,7 @@ class Trainer():
         for batch in dataloader:
             self.optimizer.zero_grad()
 
-            loss, logits, labels = self.module(batch)
+            loss, logits, labels = self.module.forward_training(batch)
             loss.backward()
             self.optimizer.step()
 
@@ -48,7 +48,7 @@ class Trainer():
 
         with no_grad():
             for batch in dataloader:
-                loss, logits, labels = self.module(batch)
+                loss, logits, labels = self.module.forward_training(batch)
                 total_loss += loss.item()
                 self.module.compute_metrics(logits, labels, "val")
 
@@ -62,7 +62,7 @@ class Trainer():
 
         with no_grad():
             for batch in dataloader:
-                _, logits, labels = self.module(batch)
+                _, logits, labels = self.module.forward_training(batch)
                 self.module.compute_metrics(logits, labels, "test")
 
         return self.module.test_metrics.compute()
