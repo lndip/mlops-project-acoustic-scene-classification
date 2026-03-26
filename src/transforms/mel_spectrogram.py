@@ -20,14 +20,14 @@ class MelSpectrogram(Spectrogram):
         *args,
         f_min: Optional[Union[int, float]] = None,
         f_max: Optional[Union[int, float]] = None,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
 
         f_min = 0.0 if f_min is None else f_min
         f_max = None if f_max is None else f_max
 
-        self.mel_scale = MelScale(
+        self._mel_scale = MelScale(
             n_mels=n_mel,
             sample_rate=sr,
             f_min=f_min,
@@ -41,7 +41,7 @@ class MelSpectrogram(Spectrogram):
     ) -> tuple[Tensor, ...]:
         magn, phase = super().forward(x)  # (b,1,t,f)
 
-        mel = self.mel_scale(magn.movedim(-1, -2).pow(2))  # (b,1,mel,t)
+        mel = self._mel_scale(magn.movedim(-1, -2).pow(2))  # (b,1,mel,t)
         mel_db = amplitude_to_DB(
             mel,
             multiplier=10.0,

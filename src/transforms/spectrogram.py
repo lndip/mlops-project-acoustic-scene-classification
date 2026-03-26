@@ -3,7 +3,7 @@
 __all__ = []
 __author__ = "Diep Luong"
 
-from typing import Optional, Union, Callable
+from typing import Callable
 
 from torch import Tensor, hann_window, stft
 from torch.nn import Module
@@ -17,15 +17,15 @@ class Spectrogram(Module):
         *args,
         win_length: int = None,
         win_func: Callable[..., Tensor] = hann_window,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
 
-        self.n_fft = n_fft
-        self.hop_length = hop_length
-        self.win_length = n_fft if win_length is None else win_length
+        self._n_fft = n_fft
+        self._hop_length = hop_length
+        self._win_length = n_fft if win_length is None else win_length
 
-        self.register_buffer("window", win_func(self.win_length))
+        self.register_buffer("window", win_func(self._win_length))
 
     def forward(
         self,
@@ -36,9 +36,9 @@ class Spectrogram(Module):
 
         spec = stft(
             x,
-            n_fft=self.n_fft,
-            hop_length=self.hop_length,
-            win_length=self.win_length,
+            n_fft=self._n_fft,
+            hop_length=self._hop_length,
+            win_length=self._win_length,
             window=self.window,
             return_complex=True,
         )  # (b,f,t)
