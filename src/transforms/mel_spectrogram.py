@@ -32,7 +32,7 @@ class MelSpectrogram(Spectrogram):
             sample_rate=sr,
             f_min=f_min,
             f_max=f_max,
-            n_stft=self.n_fft // 2 + 1,
+            n_stft=self._n_fft // 2 + 1,
         )
 
     def forward(
