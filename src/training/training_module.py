@@ -39,12 +39,15 @@ class TrainingModule(Module):
         self._val_metrics.to(device)
         self._test_metrics.to(device)
 
-    def forward(self, batch: tuple) -> tuple[Tensor, Tensor, Tensor]:
-        audio, labels = batch
-        audio, labels = audio.to(self._device), labels.to(self._device)
-
+    def forward(self, audio: Any) -> Any:
         _, _, mel = self._input_transform(audio)
         logits = self._model(mel)
+        return logits
+
+    def forward_pass(self, batch: tuple) -> tuple[Tensor, Tensor, Tensor]:
+        audio, labels = batch
+        audio, labels = audio.to(self._device), labels.to(self._device)
+        logits = self(audio)
 
         loss = self._loss_fn(logits, labels)
         return loss, logits, labels

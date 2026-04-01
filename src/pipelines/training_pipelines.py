@@ -71,8 +71,7 @@ def train_and_evaluate(config):
             pt_save(module.state_dict(), best_model_path)
 
             mlflow.log_metric("best_val_loss", best_val_loss, step=epoch)
-            mlflow.log_artifact(
-                best_model_path, artifact_path="model/best_model.pth")
+            mlflow.pytorch.log_model(module, artifact_path="model/best_model")
 
         else:
             patience_counter += 1
