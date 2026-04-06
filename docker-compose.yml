@@ -1,0 +1,21 @@
+services:
+  inference-api:
+    build: .
+    container_name: inference-api
+    image: acoustic-scene-classification-service:v1
+
+    ports:
+      - "9696:9696"
+
+    environment:
+      MLFLOW_TRACKING_URI: "http://host.docker.internal:5000"
+
+    extra_hosts:
+      - "host.docker.internal:172.23.48.1"
+
+    networks:
+      - mlops-net
+
+networks:
+  mlops-net:
+    driver: bridge
