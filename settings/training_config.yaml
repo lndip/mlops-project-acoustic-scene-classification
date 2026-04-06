@@ -1,0 +1,15 @@
+defaults:
+  - hydra: default
+  - model: crnn
+  - loss_function: cross_entropy_loss
+  - input_transform: mel
+  - optimizer: adam
+  - mlflow: mlflow
+  - metrics: asc_metric
+  - data: asc
+epochs: 2
+patience: 1
+device: "cpu"
+
+
+

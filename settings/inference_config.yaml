@@ -1,0 +1,27 @@
+inference:
+  core:
+    _target_: "src.inference.InferenceCore"
+    _partial_: yes
+    device: "cpu"
+    labels:
+     - airport
+     - bus
+     - metro
+     - metro_station
+     - dummy1
+     - dummy2
+     - dummy3
+     - dummy4
+     - dummy5
+     - dummy6
+    inference_sr: 22050
+
+  model_loader:
+    _target_: "src.inference.ModelLoader"
+    mlflow_tracking_uri: "http://localhost:5000"
+    model_uri: "runs:/a87cc0a27edf4fca8c9b2ed5815f7f09/model/best_model"
+
+data:
+  inference_dir: "${hydra:runtime.cwd}/data/local/audio"
+
+
