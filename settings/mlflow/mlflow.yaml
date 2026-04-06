@@ -1,4 +1,3 @@
-mlflow_tracking_uri: "sqlite:///${hydra:runtime.cwd}/mlflow/mlruns.db"
-# mlflow_artifact_root: ${hydra:runtime.original_cwd}/mlflow/artifacts
+mlflow_tracking_uri: "http://localhost:5000"
 mlflow_experiment_name: "asc"
 mlflow_run_name: "test"
