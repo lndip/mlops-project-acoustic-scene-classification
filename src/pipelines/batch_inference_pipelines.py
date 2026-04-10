@@ -12,6 +12,7 @@ from hydra.utils import instantiate
 import pandas as pd
 from torch.nn import Module
 
+
 @task
 def load_model(config) -> Module:
     model_loader = instantiate(config)
@@ -40,15 +41,12 @@ def batch_inference_pipeline(
     config: DictConfig,
 ) -> Path:
     model = load_model(config.inference.model_loader)
-    core = instantiate(config.inference.core)(model=model)
+    inference_core = instantiate(config.inference.core)(model=model)
     file_list = load_files(config.data.inference_dir)
-    df = run_batch_inference(core, file_list)
+    predictions = run_batch_inference(inference_core, file_list)
 
-    out_path = Path("predictions.csv")
-    df.to_csv(out_path, index=False)
-    print("Saved:", out_path)
-
-    return out_path
+    for p in predictions:
+        inference_core.log_prediction(p)
 
 
 import hydra

@@ -17,6 +17,7 @@ RUN pipenv install --system --deploy
 COPY src/ /app/src/
 COPY settings/ /app/settings/
 COPY outputs/ /app/outputs/
+
 COPY mlflow/mlruns/1/a87cc0a27edf4fca8c9b2ed5815f7f09/artifacts/model/best_model /app/best_model
 
 EXPOSE 9696

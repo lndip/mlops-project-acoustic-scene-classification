@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-
-"""
+""" """
 __all__ = []
-__author__= "Diep Luong"
+__author__ = "Diep Luong"
 
 from typing import Any
 
@@ -39,9 +37,15 @@ class TrainingModule(Module):
         self._val_metrics.to(device)
         self._test_metrics.to(device)
 
-    def forward(self, audio: Any) -> Any:
+    def forward(
+        self,
+        audio: Any,
+        return_features: bool = False,
+    ) -> Any:
         _, _, mel = self._input_transform(audio)
         logits = self._model(mel)
+        if return_features:
+            return logits, mel
         return logits
 
     def forward_pass(self, batch: tuple) -> tuple[Tensor, Tensor, Tensor]:
@@ -63,4 +67,4 @@ class TrainingModule(Module):
             self._test_metrics(preds, labels)
 
 
-#EOF
+# EOF

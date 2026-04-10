@@ -70,7 +70,8 @@ def create_app():
 
         start = time.time()
         try:
-            probs, label = inference_core.predict(temp_path)
+            prediction = inference_core.predict(temp_path)
+            inference_core.log_prediction(prediction)
             REQUEST_COUNT.labels(status="success").inc()
         except Exception as e:
             REQUEST_COUNT.labels(status="error").inc()
@@ -80,8 +81,8 @@ def create_app():
 
         return jsonify(
             {
-                "predicted_scene": label,
-                "confidence": float(probs[0].max()),
+                "predicted_scene": prediction["predicted_scene"],
+                "confidence": prediction["confidence"],
             }
         )
 

@@ -14,19 +14,13 @@ def run_batch(
     inference_core: Module,
     file_list: list[Path],
 ) -> DataFrame:
-    results = []
+    predictions = []
 
     for f in tqdm(file_list):
-        probs, label = inference_core.predict(f)
-        results.append(
-            {
-                "filename": f,
-                "predicted_scene": label,
-                "confidence": float(probs[0].max()),
-            }
-        )
+        prediction = inference_core.predict(f)
+        predictions.append(prediction)
 
-    return DataFrame(results)
+    return predictions
 
 
 # EOF
