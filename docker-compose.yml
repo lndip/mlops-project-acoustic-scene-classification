@@ -13,6 +13,49 @@ services:
       - mlops-net
     volumes:
       - ./predictions:/app/predictions
+      - ./monitoring:/app/monitoring
+
+  prefect-server:
+    image: prefecthq/prefect:3-latest
+    container_name: prefect-server
+    command: ["prefect", "server", "start"]
+    environment:
+      PREFECT_SERVER_API_HOST: "0.0.0.0"
+      PREFECT_UI_API_URL: "http://localhost:4200/api"
+    ports:
+      - "4200:4200"
+    volumes:
+      - prefect_data:/root/.prefect
+    networks:
+      - mlops-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  drift-monitor:
+    image: acoustic-scene-classification-service:v1
+    container_name: drift-monitor
+    entrypoint: ["python", "-m", "src.pipelines.drift_monitoring_pipeline"]
+    environment:
+      PREFECT_API_URL: "http://prefect-server:4200/api"
+      DRIFT_WINDOW_SIZE: "200"
+      DRIFT_THRESHOLD: "2.0"
+      PREDICTIONS_DIR: "predictions/mel"
+      REFERENCE_STATS_PATH: "monitoring/mel_reference_stats.npz"
+      DRIFT_OUTPUT_PATH: "monitoring/drift.json"
+    volumes:
+      - ./predictions:/app/predictions
+      - ./monitoring:/app/monitoring
+    networks:
+      - mlops-net
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+      inference-api:
+        condition: service_started
 
   prometheus:
     image: prom/prometheus:latest
@@ -64,3 +107,4 @@ networks:
 volumes:
   prometheus_data:
   grafana_data:
+  prefect_data:
