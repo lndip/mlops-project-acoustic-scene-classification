@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
+""" """
 
-"""
 __all__ = []
-__author__= "Diep Luong"
+__author__ = "Diep Luong"
 
 
 import requests
@@ -17,4 +16,4 @@ response = requests.post(url, files=files)
 print("Response:", response.json())
 
 
-#EOF
+# EOF

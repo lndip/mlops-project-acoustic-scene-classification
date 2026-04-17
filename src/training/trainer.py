@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
+""" """
 
-"""
 __all__ = []
-__author__= "Diep Luong"
+__author__ = "Diep Luong"
 
 
 from torch import no_grad
@@ -12,7 +11,7 @@ from torch.utils.data import DataLoader
 from torch.nn import Module
 
 
-class Trainer():
+class Trainer:
     def __init__(
         self,
         module: Module,
@@ -72,4 +71,4 @@ class Trainer():
         return self._module._test_metrics.compute()
 
 
-#EOF
+# EOF

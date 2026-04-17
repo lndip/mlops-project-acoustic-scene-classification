@@ -23,4 +23,4 @@ COPY mlflow/mlruns /app/models/
 EXPOSE 9696
 
 # Run Flask app via Gunicorn
-ENTRYPOINT ["gunicorn", "--workers=1", "--timeout=0", "--bind=0.0.0.0:9696", "src.app.app:app"]
+ENTRYPOINT ["gunicorn", "--workers=1", "--timeout=0", "--bind=0.0.0.0:9696", "src.app.app:create_app()"]

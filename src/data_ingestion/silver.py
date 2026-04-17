@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Silver layer: merge metadata with split assignments, validate integrity."""
+
 __all__ = ["build_silver"]
 __author__ = "Diep Luong"
 
@@ -15,13 +16,17 @@ SILVER_DIR = Path("data/silver")
 _VALID_SPLITS = {"train", "val", "test"}
 
 
-def _validate_no_duplicate_files(df: pd.DataFrame) -> None:
+def _validate_no_duplicate_files(
+    df: pd.DataFrame,
+) -> None:
     dupes = df["filename"].duplicated().sum()
     if dupes > 0:
         raise ValueError(f"[silver] {dupes} duplicate filenames found across splits")
 
 
-def _validate_splits(df: pd.DataFrame) -> None:
+def _validate_splits(
+    df: pd.DataFrame,
+) -> None:
     missing = df["split"].isna().sum()
     if missing > 0:
         # warn rather than raise — samples outside evaluation setup are expected

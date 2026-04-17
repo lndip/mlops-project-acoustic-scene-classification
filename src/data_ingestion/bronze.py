@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Bronze layer: ingest raw metadata files as-is, validate schema, persist as CSV."""
+
 __all__ = ["ingest_bronze"]
 __author__ = "Diep Luong"
 
@@ -18,13 +19,21 @@ _META_EXPECTED_COLUMNS = {"filename", "scene_label", "identifier", "source_label
 _EVAL_EXPECTED_COLUMNS = {"filename", "scene_label"}
 
 
-def _validate_schema(df: pd.DataFrame, expected: set, source: str) -> None:
+def _validate_schema(
+    df: pd.DataFrame,
+    expected: set,
+    source: str,
+) -> None:
     missing = expected - set(df.columns)
     if missing:
         raise ValueError(f"[bronze] {source} is missing expected columns: {missing}")
 
 
-def _validate_no_nulls(df: pd.DataFrame, columns: list, source: str) -> None:
+def _validate_no_nulls(
+    df: pd.DataFrame,
+    columns: list,
+    source: str,
+) -> None:
     for col in columns:
         n = df[col].isna().sum()
         if n > 0:

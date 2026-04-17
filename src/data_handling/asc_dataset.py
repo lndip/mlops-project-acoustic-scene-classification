@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -31,7 +32,9 @@ class ASCDataset(Dataset):
 
         csv_path = Path(metadata_path)
         metadata = read_csv(csv_path)
-        self._split_metadata = metadata[metadata["split"] == split].reset_index(drop=True)
+        self._split_metadata = metadata[metadata["split"] == split].reset_index(
+            drop=True
+        )
 
     def __len__(
         self,

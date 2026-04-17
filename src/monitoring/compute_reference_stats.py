@@ -10,6 +10,7 @@ the repo (or tracked with DVC) so it is available inside the Docker image.
 Usage:
     python -m src.monitoring.compute_reference_stats
 """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -43,20 +44,20 @@ def main(config):
     band_means = []
     with torch.no_grad():
         for i, (audio, _) in enumerate(loader):
-            _, _, mel = transform(audio)   # (1, 1, t, n_mel)
-            bm = mel.squeeze().mean(dim=0).numpy()   # (n_mel,)
+            _, _, mel = transform(audio)  # (1, 1, t, n_mel)
+            bm = mel.squeeze().mean(dim=0).numpy()  # (n_mel,)
             band_means.append(bm)
             if (i + 1) % 100 == 0:
                 print(f"  {i + 1}/{len(dataset)}")
 
-    band_means = np.stack(band_means)   # (N_train, n_mel)
+    band_means = np.stack(band_means)  # (N_train, n_mel)
 
     OUTPUT.parent.mkdir(exist_ok=True)
     np.savez(
         OUTPUT,
-        mean=band_means.mean(axis=0),   # (n_mel,)
-        std=band_means.std(axis=0),     # (n_mel,)
-        band_means=band_means,          # (N_train, n_mel) — needed for KS test
+        mean=band_means.mean(axis=0),  # (n_mel,)
+        std=band_means.std(axis=0),  # (n_mel,)
+        band_means=band_means,  # (N_train, n_mel) — needed for KS test
     )
     print(f"Saved reference stats: {len(band_means)} samples → {OUTPUT}")
 

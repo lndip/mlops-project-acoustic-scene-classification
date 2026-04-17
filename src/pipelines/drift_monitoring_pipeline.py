@@ -18,6 +18,7 @@ Environment variables (all optional):
 Usage:
     python -m src.pipelines.drift_monitoring_pipeline
 """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -31,7 +32,6 @@ from prefect.schedules import Interval
 from datetime import timedelta
 
 from src.monitoring.drift_monitor import MelDriftMonitor
-
 
 PREDICTIONS_MEL_DIR = Path(os.getenv("PREDICTIONS_DIR", "predictions/mel"))
 REFERENCE_STATS_PATH = Path(
@@ -122,7 +122,7 @@ if __name__ == "__main__":
     #     time.sleep(schedule_seconds)
     drift_monitoring_pipeline.serve(
         name="drift-monitor",
-        schedule=Interval(timedelta(minutes=1)), # for testing every 1 minute
+        schedule=Interval(timedelta(minutes=1)),  # for testing every 1 minute
     )
 
 

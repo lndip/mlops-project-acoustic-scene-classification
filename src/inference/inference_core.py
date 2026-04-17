@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -88,7 +89,12 @@ class InferenceCore(Module):
 
         header = not Path(prediction_dir).joinpath("predictions.csv").exists()
         predictions["id"] = pred_id
-        pd.DataFrame([predictions]).to_csv(Path(prediction_dir) / "predictions.csv", mode="a", header=header, index=False)
+        pd.DataFrame([predictions]).to_csv(
+            Path(prediction_dir) / "predictions.csv",
+            mode="a",
+            header=header,
+            index=False,
+        )
 
     def _read_audio(
         self,

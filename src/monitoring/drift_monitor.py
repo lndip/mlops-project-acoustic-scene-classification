@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -18,8 +19,8 @@ class MelDriftMonitor:
 
     def __init__(self, reference_stats_path: str) -> None:
         stats = np.load(reference_stats_path)
-        self._ref_mean = stats["mean"]           # (n_mel,)
-        self._ref_std = stats["std"]             # (n_mel,)
+        self._ref_mean = stats["mean"]  # (n_mel,)
+        self._ref_std = stats["std"]  # (n_mel,)
         self._ref_band_means = stats["band_means"]  # (N_train, n_mel)
 
     def compute_drift(
@@ -42,12 +43,12 @@ class MelDriftMonitor:
         """
         band_means = []
         for f in mel_files:
-            mel = np.load(f)           # (1, t, n_mel) or (1, 1, t, n_mel)
-            mel = mel.squeeze()        # (t, n_mel)
-            band_means.append(mel.mean(axis=0))   # (n_mel,)
+            mel = np.load(f)  # (1, t, n_mel) or (1, 1, t, n_mel)
+            mel = mel.squeeze()  # (t, n_mel)
+            band_means.append(mel.mean(axis=0))  # (n_mel,)
 
-        band_means = np.stack(band_means)          # (W, n_mel)
-        window_mean = band_means.mean(axis=0)      # (n_mel,)
+        band_means = np.stack(band_means)  # (W, n_mel)
+        window_mean = band_means.mean(axis=0)  # (n_mel,)
 
         # Mean absolute z-score across bands (primary scalar metric)
         z_scores = np.abs((window_mean - self._ref_mean) / (self._ref_std + 1e-8))

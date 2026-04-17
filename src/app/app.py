@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -73,6 +74,7 @@ class DriftCollector:
         yield drift_detected
         yield drift_window
 
+
 REGISTRY.register(DriftCollector())
 
 
@@ -126,7 +128,5 @@ def create_app():
 
     return app
 
-
-app = create_app()
 
 # EOF

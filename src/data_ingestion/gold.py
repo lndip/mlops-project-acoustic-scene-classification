@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Gold layer: encode labels, select ML-ready columns, validate for training."""
+
 __all__ = ["build_gold"]
 __author__ = "Diep Luong"
 
@@ -16,7 +17,10 @@ GOLD_DIR = Path("data/gold")
 _GOLD_COLUMNS = ["filename", "scene_label", "split", "scene_id"]
 
 
-def _validate_gold(df: pd.DataFrame, n_classes: int) -> None:
+def _validate_gold(
+    df: pd.DataFrame,
+    n_classes: int,
+) -> None:
     null_ids = df["scene_id"].isna().sum()
     if null_ids > 0:
         raise ValueError(f"[gold] {null_ids} samples have null scene_id after encoding")

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -23,7 +24,7 @@ class CRNN(Module):
         pooling_layer: Module,
         mlp_blocks: list[MlpBlock],
         *args,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
 
@@ -32,7 +33,10 @@ class CRNN(Module):
         self._pooling = pooling_layer
         self._fcs = ModuleList(mlp_blocks)
 
-    def forward(self, x: Tensor,) -> Tensor:
+    def forward(
+        self,
+        x: Tensor,
+    ) -> Tensor:
         for i, cnn in enumerate(self._cnns):
             logger.debug(f"CNN {i} input shape: {x.shape}")
             x = cnn(x)
@@ -51,7 +55,6 @@ class CRNN(Module):
             x = fc(x)
 
         return x
-
 
 
 # EOF

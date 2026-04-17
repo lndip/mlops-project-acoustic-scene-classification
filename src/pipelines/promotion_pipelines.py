@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ """
+
 __all__ = []
 __author__ = "Diep Luong"
 
@@ -15,11 +16,12 @@ def get_candidates(client, model_name, promotion_status="candidate"):
     )
     return candidates
 
+
 @task
 def get_best_candidate(client, candidates):
     if not candidates:
         return None
-    
+
     best_candidate = None
     best_acc = -1
 
@@ -31,6 +33,7 @@ def get_best_candidate(client, candidates):
             best_candidate = c
     return best_candidate
 
+
 @task
 def get_champion(client, model_name):
     try:
@@ -40,12 +43,13 @@ def get_champion(client, model_name):
         )
     except Exception:
         return None
-    
+
+
 @task
 def to_promote(client, candidate, champion):
     if champion is None:
         return True
-    
+
     candidate_run = client.get_run(candidate.run_id)
     champion_run = client.get_run(champion.run_id)
 
@@ -53,6 +57,7 @@ def to_promote(client, candidate, champion):
     champion_acc = float(champion_run.data.metrics.get("test_accuracy", 0.0))
 
     return candidate_acc > champion_acc
+
 
 @task
 def promote_candidate(client, candidate, model_name):
@@ -67,6 +72,7 @@ def promote_candidate(client, candidate, model_name):
         key="promotion_status",
         value="promoted",
     )
+
 
 @flow(name="model-promotion-pipeline")
 def promotion_pipeline(config):
@@ -83,10 +89,17 @@ def promotion_pipeline(config):
     champion = get_champion(client, config.mlflow.registry.registered_model_name)
 
     if to_promote(client, candidate, champion):
-        promote_candidate(client, candidate, config.mlflow.registry.registered_model_name)
-        get_run_logger().info(f"Promoted model version {candidate.version} to champion.")
+        promote_candidate(
+            client, candidate, config.mlflow.registry.registered_model_name
+        )
+        get_run_logger().info(
+            f"Promoted model version {candidate.version} to champion."
+        )
     else:
-        get_run_logger().info("Candidate did not outperform champion. No promotion performed.")
+        get_run_logger().info(
+            "Candidate did not outperform champion. No promotion performed."
+        )
+
 
 import hydra
 from omegaconf import DictConfig
