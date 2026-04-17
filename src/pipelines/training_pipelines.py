@@ -13,6 +13,7 @@ from torch import save as pt_save, load as pt_load
 
 from src.training.training_module import TrainingModule
 from src.training.trainer import Trainer
+from src.pipelines.promotion_pipelines import promotion_pipeline
 
 
 @task(retries=2, retry_delay_seconds=10)
@@ -139,7 +140,7 @@ def register_candidate(
 
 
 @flow(name="training-pipeline")
-def training_pipeline(config):
+def training_pipeline(config, promote: bool = True):
     logger = get_run_logger()
 
     # MLflow setup
@@ -153,6 +154,9 @@ def training_pipeline(config):
         if validate_model_for_registry(results, config):
             version = register_candidate(client, results, config)
             logger.info(f"Registered model version: {version}")
+
+    if promote:
+        promotion_pipeline(config)
 
 
 import hydra

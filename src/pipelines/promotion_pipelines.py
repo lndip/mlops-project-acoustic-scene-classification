@@ -10,7 +10,6 @@ from prefect import task, flow, get_run_logger
 
 @task
 def get_candidates(client, model_name, promotion_status="candidate"):
-    client = mlflow.tracking.MlflowClient()
     candidates = client.search_model_versions(
         f"name='{model_name}' and tags.promotion_status='{promotion_status}'"
     )
@@ -43,12 +42,15 @@ def get_champion(client, model_name):
         return None
     
 @task
-def to_promote(candidate, champion):
+def to_promote(client, candidate, champion):
     if champion is None:
         return True
+    
+    candidate_run = client.get_run(candidate.run_id)
+    champion_run = client.get_run(champion.run_id)
 
-    candidate_acc = float(candidate.metrics.get("test_accuracy", 0.0))
-    champion_acc = float(champion.metrics.get("test_accuracy", 0.0))
+    candidate_acc = float(candidate_run.data.metrics.get("test_accuracy", 0.0))
+    champion_acc = float(champion_run.data.metrics.get("test_accuracy", 0.0))
 
     return candidate_acc > champion_acc
 
@@ -80,7 +82,7 @@ def promotion_pipeline(config):
 
     champion = get_champion(client, config.mlflow.registry.registered_model_name)
 
-    if to_promote(candidate, champion):
+    if to_promote(client, candidate, champion):
         promote_candidate(client, candidate, config.mlflow.registry.registered_model_name)
         get_run_logger().info(f"Promoted model version {candidate.version} to champion.")
     else:

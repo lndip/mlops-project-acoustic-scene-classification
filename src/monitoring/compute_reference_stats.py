@@ -19,7 +19,6 @@ from pathlib import Path
 import numpy as np
 import torch
 import hydra
-from hydra import initialize, compose
 from hydra.utils import instantiate
 from torch.utils.data import DataLoader
 
@@ -32,15 +31,6 @@ OUTPUT = Path(cwd) / "monitoring/mel_reference_stats.npz"
     version_base=None, config_path=str(config_path), config_name="training_config"
 )
 def main(config):
-    # cwd = os.getcwd()
-    # config_path = str("../../settings")
-
-    # with initialize(config_path=config_path, version_base=None):
-    #     cfg = compose(config_name="training_config")
-
-    print(config.input_transform)
-    print(config.data.train_dataloader.dataset)
-
     transform = instantiate(config.input_transform)
     transform.eval()
     print("Initialized input transform")
