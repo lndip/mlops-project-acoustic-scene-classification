@@ -34,6 +34,7 @@ ipykernel = "*"
 
 [dev-packages]
 black = "*"
+pytest = "*"
 ipython = "*"
 ipykernel = "*"
 jupyter = "*"
