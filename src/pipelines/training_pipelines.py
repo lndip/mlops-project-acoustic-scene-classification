@@ -6,7 +6,7 @@ __author__ = "Diep Luong"
 
 import mlflow
 from prefect import flow, task, get_run_logger
-from hydra.utils import instantiate, get_original_cwd
+from hydra.utils import instantiate
 from pathlib import Path
 
 from torch import save as pt_save, load as pt_load
@@ -16,7 +16,9 @@ from src.training.trainer import Trainer
 
 
 @task(retries=2, retry_delay_seconds=10)
-def train_and_evaluate(config):
+def train_and_evaluate(
+    config,
+):
     logger = get_run_logger()
 
     # Data
@@ -87,7 +89,53 @@ def train_and_evaluate(config):
     test_metrics = trainer.test(test_loader)
     mlflow.log_metrics({f"test_{k}": v for k, v in test_metrics.items()})
 
-    return test_metrics
+    run_id = mlflow.active_run().info.run_id
+    model_uri = f"runs:/{run_id}/model/best_model"
+
+    return {
+        "metrics": test_metrics,
+        "best_val_loss": best_val_loss,
+        "model_uri": model_uri,
+    }
+
+
+@task
+def validate_model_for_registry(
+    results,
+    config,
+):
+    logger = get_run_logger()
+
+    metrics = results["metrics"]
+    acc = metrics.get("test_accuracy", 0.0)
+    logger.info(f"Test accuracy: {acc:.4f}")
+
+    assert (
+        acc >= config.mlflow.registry.acc_threshold
+    ), f"Model accuracy {acc:.4f} is below the registry threshold {config.mlflow.registry.acc_threshold}"
+
+    return True
+
+
+@task
+def register_candidate(
+    client,
+    results,
+    config,
+):
+    registered = mlflow.register_model(
+        model_uri=results["model_uri"],
+        name=config.mlflow.registry.registered_model_name,
+    )
+
+    client.set_model_version_tag(
+        name=config.mlflow.registry.registered_model_name,
+        version=registered.version,
+        key="promotion_status",
+        value="candidate",
+    )
+
+    return registered.version
 
 
 @flow(name="training-pipeline")
@@ -97,11 +145,14 @@ def training_pipeline(config):
     # MLflow setup
     mlflow.set_tracking_uri(config.mlflow.mlflow_tracking_uri)
     mlflow.set_experiment(config.mlflow.mlflow_experiment_name)
+    client = mlflow.tracking.MlflowClient()
 
     with mlflow.start_run(run_name=config.mlflow.mlflow_run_name):
         results = train_and_evaluate(config)
 
-    logger.info(f"Final test metrics: {results}")
+        if validate_model_for_registry(results, config):
+            version = register_candidate(client, results, config)
+            logger.info(f"Registered model version: {version}")
 
 
 import hydra
@@ -113,7 +164,9 @@ config_path = Path(cwd) / "settings"
 
 
 @hydra.main(
-    version_base=None, config_path=str(config_path), config_name="training_config"
+    version_base=None,
+    config_path=str(config_path),
+    config_name="training_config",
 )
 def run_pipeline(config: DictConfig):
     training_pipeline(config)

@@ -83,20 +83,8 @@ def create_app():
     with initialize(config_path="../../settings", version_base=None):
         config = compose(config_name="inference_config")
 
-    try:
-        model = instantiate(config.inference.model_loader).get_model()
-    except Exception as e:
-        logging.info("Failed to load model from tracking server:", e)
-
-        local_model_path = "best_model"
-        if Path(local_model_path).exists():
-            logging.info(f"Loading model from local path: {local_model_path}")
-            model = instantiate(
-                config.inference.model_loader, model_uri=local_model_path
-            ).get_model()
-        else:
-            raise FileNotFoundError("Model not found in tracking server or local path.")
-
+    model = instantiate(config.inference.model_loader).load_with_fallback()
+    logging.info(f"Model loaded: {model}")
     inference_core = instantiate(config.inference.core)(model=model)
 
     # api endpoint

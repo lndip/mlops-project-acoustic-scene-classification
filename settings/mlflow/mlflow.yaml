@@ -1,3 +1,7 @@
 mlflow_tracking_uri: "http://localhost:5000"
 mlflow_experiment_name: "asc"
 mlflow_run_name: "test"
+# model registry
+registry:
+  acc_threshold: 0.1
+  registered_model_name: "acoustic-scene-classifier"
