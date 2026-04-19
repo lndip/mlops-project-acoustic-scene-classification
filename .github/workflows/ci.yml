@@ -9,37 +9,44 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Install black
-        run: pip install black
+
+      - name: Install pipenv
+        run: pip install pipenv
+
+      - name: Install dependencies
+        working-directory: env
+        run: pipenv install --dev --system
+
       - name: Check formatting
         run: black --check src/ tests/
 
   test:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
 
-      - name: Install PyTorch (CPU)
-        run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - name: Install pipenv
+        run: pip install pipenv
 
-      - name: Install project dependencies
-        run: |
-          pip install \
-            torchmetrics \
-            numpy scipy pandas scikit-learn \
-            librosa soundfile \
-            hydra-core \
-            prometheus-client \
-            flask \
-            pytest
+      - name: Install dependencies
+        working-directory: env
+        run: pipenv install --dev --system
 
       - name: Run tests
         run: pytest tests/ -v --tb=short
