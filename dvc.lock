@@ -1,0 +1,131 @@
+schema: '2.0'
+stages:
+  bronze:
+    cmd: python -m src.data_ingestion.bronze
+    deps:
+    - path: data/raw/development/meta/evaluation_setup/fold1_evaluate.csv
+      hash: md5
+      md5: 0cd9534fc50f1daa6e4cbe1c043a6a32
+      size: 150125
+    - path: data/raw/development/meta/evaluation_setup/fold1_train.csv
+      hash: md5
+      md5: 8b8db89f28ddbd7db96ef460dfe3ce62
+      size: 691685
+    - path: data/raw/development/meta/meta.csv
+      hash: md5
+      md5: 80628c657b1fa5ebe0b884ce61d4b499
+      size: 1466648
+    - path: src/data_ingestion/bronze.py
+      hash: md5
+      md5: c1e554f9427cc0f2ee02af0132f34396
+      size: 2866
+    outs:
+    - path: data/bronze/fold1_evaluate.csv
+      hash: md5
+      md5: 4f230fc80087d6c0a3dab33a261cd568
+      size: 153094
+    - path: data/bronze/fold1_train.csv
+      hash: md5
+      md5: 5adca9e8e0cdaa310cb285aa1b0298e5
+      size: 705648
+    - path: data/bronze/meta.csv
+      hash: md5
+      md5: 1f40b0e6cadda4d96e8a2002276faf42
+      size: 1489684
+  silver:
+    cmd: python -m src.data_ingestion.silver
+    deps:
+    - path: data/bronze/fold1_evaluate.csv
+      hash: md5
+      md5: 4f230fc80087d6c0a3dab33a261cd568
+      size: 153094
+    - path: data/bronze/fold1_train.csv
+      hash: md5
+      md5: 5adca9e8e0cdaa310cb285aa1b0298e5
+      size: 705648
+    - path: data/bronze/meta.csv
+      hash: md5
+      md5: 1f40b0e6cadda4d96e8a2002276faf42
+      size: 1489684
+    - path: src/data_ingestion/silver.py
+      hash: md5
+      md5: a5536431abed2a7e3fa08386bdece7fd
+      size: 2915
+    outs:
+    - path: data/silver/metadata.csv
+      hash: md5
+      md5: 84e62f51f3a2c6cb412e841232ae4cec
+      size: 1588823
+  gold:
+    cmd: python -m src.data_ingestion.gold
+    deps:
+    - path: data/silver/metadata.csv
+      hash: md5
+      md5: 84e62f51f3a2c6cb412e841232ae4cec
+      size: 1588823
+    - path: src/data_ingestion/gold.py
+      hash: md5
+      md5: ce739e001f851d61b738006613dbf78f
+      size: 2278
+    outs:
+    - path: data/gold/metadata.csv
+      hash: md5
+      md5: 19301869e68f0c80372fe0ef7b0bb7d9
+      size: 985623
+  compute_reference_stats:
+    cmd: python -m src.monitoring.compute_reference_stats
+    deps:
+    - path: data/gold/metadata.csv
+      hash: md5
+      md5: 19301869e68f0c80372fe0ef7b0bb7d9
+      size: 985623
+    - path: settings/input_transform/
+      hash: md5
+      md5: f474cfba879e29782c380fb9a97ad8da.dir
+      size: 94
+      nfiles: 1
+    - path: settings/training_config.yaml
+      hash: md5
+      md5: 3b0e501f9a64acceae63931a32b07a23
+      size: 239
+    - path: src/data_handling/
+      hash: md5
+      md5: 0c0a3383a677904a77ad2566899b6e4a.dir
+      size: 6891
+      nfiles: 6
+    - path: src/monitoring/compute_reference_stats.py
+      hash: md5
+      md5: 79343e63649621ab112f8c961311bcc9
+      size: 2045
+    - path: src/transforms/
+      hash: md5
+      md5: 74ee74e28303ec34e6916dbce8820281.dir
+      size: 11226
+      nfiles: 9
+    outs:
+    - path: monitoring/mel_reference_stats.npz
+      hash: md5
+      md5: df45a256748e1abcad00d6980ffbcd42
+      size: 3312
+  train:
+    cmd: python -m src.pipelines.training_pipeline
+    deps:
+    - path: data/gold/metadata.csv
+      hash: md5
+      md5: 19301869e68f0c80372fe0ef7b0bb7d9
+      size: 985623
+    - path: settings/
+      hash: md5
+      md5: 57a9ff038933357e03f7e544a7fbb1c8.dir
+      size: 5837
+      nfiles: 11
+    - path: src/
+      hash: md5
+      md5: 55997bcacedbe726b4bb0a818a9c1432.dir
+      size: 96102
+      nfiles: 70
+    params:
+      settings/training_config.yaml:
+        device: cpu
+        epochs: 2
+        patience: 1

@@ -1,0 +1,71 @@
+stages:
+
+  # ---------------------------------------------------------------------------
+  # Bronze: ingest raw metadata files as-is, validate schema, convert to CSV
+  # ---------------------------------------------------------------------------
+  bronze:
+    cmd: python -m src.data_ingestion.bronze
+    deps:
+      - src/data_ingestion/bronze.py
+      - data/raw/development/meta/meta.csv
+      - data/raw/development/meta/evaluation_setup/fold1_train.csv
+      - data/raw/development/meta/evaluation_setup/fold1_evaluate.csv
+    outs:
+      - data/bronze/meta.csv
+      - data/bronze/fold1_train.csv
+      - data/bronze/fold1_evaluate.csv
+
+  # ---------------------------------------------------------------------------
+  # Silver: merge metadata with split assignments, validate integrity
+  # ---------------------------------------------------------------------------
+  silver:
+    cmd: python -m src.data_ingestion.silver
+    deps:
+      - src/data_ingestion/silver.py
+      - data/bronze/meta.csv
+      - data/bronze/fold1_train.csv
+      - data/bronze/fold1_evaluate.csv
+    outs:
+      - data/silver/metadata.csv
+
+  # ---------------------------------------------------------------------------
+  # Gold: encode labels, select ML-ready columns, validate for training
+  # ---------------------------------------------------------------------------
+  gold:
+    cmd: python -m src.data_ingestion.gold
+    deps:
+      - src/data_ingestion/gold.py
+      - data/silver/metadata.csv
+    outs:
+      - data/gold/metadata.csv
+
+  # ---------------------------------------------------------------------------
+  # Reference statistics computed for drift monitoring
+  # ---------------------------------------------------------------------------
+  compute_reference_stats:
+    cmd: python -m src.monitoring.compute_reference_stats
+    deps:
+      - src/monitoring/compute_reference_stats.py
+      - src/transforms/
+      - src/data_handling/
+      - data/gold/metadata.csv
+      - settings/training_config.yaml
+      - settings/input_transform/
+    outs:
+      - monitoring/mel_reference_stats.npz
+
+  # ---------------------------------------------------------------------------
+  # Train: run Prefect/Hydra training pipeline
+  # Note: MLflow tracks metrics and model artifacts; DVC tracks the trigger.
+  # ---------------------------------------------------------------------------
+  train:
+    cmd: python -m src.pipelines.training_pipeline
+    deps:
+      - src/
+      - settings/
+      - data/gold/metadata.csv
+    params:
+      - settings/training_config.yaml:
+        - epochs
+        - patience
+        - device
