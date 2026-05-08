@@ -14,22 +14,23 @@ services:
     volumes:
       - ./predictions:/app/predictions
       - ./monitoring:/app/monitoring
+      - ./mlflow/mlruns:/app/models
 
   prefect-server:
     image: prefecthq/prefect:3-latest
     container_name: prefect-server
-    command: ["prefect", "server", "start"]
+    command: ["prefect", "server", "start", "--port", "4201"]
     environment:
       PREFECT_SERVER_API_HOST: "0.0.0.0"
-      PREFECT_UI_API_URL: "http://localhost:4200/api"
+      PREFECT_UI_API_URL: "http://localhost:4201/api"
     ports:
-      - "4200:4200"
+      - "4201:4201"
     volumes:
       - prefect_data:/root/.prefect
     networks:
       - mlops-net
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4201/api/health')"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -40,7 +41,7 @@ services:
     container_name: drift-monitor
     entrypoint: ["python", "-m", "src.pipelines.drift_monitoring_pipeline"]
     environment:
-      PREFECT_API_URL: "http://prefect-server:4200/api"
+      PREFECT_API_URL: "http://prefect-server:4201/api"
       DRIFT_WINDOW_SIZE: "200"
       DRIFT_THRESHOLD: "2.0"
       PREDICTIONS_DIR: "predictions/mel"

@@ -16,9 +16,6 @@ RUN pipenv install --system --deploy
 # Copy application code
 COPY src/ /app/src/
 COPY settings/ /app/settings/
-COPY outputs/ /app/outputs/
-
-COPY mlflow/mlruns /app/models/
 
 EXPOSE 9696
 
