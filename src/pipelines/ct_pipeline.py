@@ -14,6 +14,7 @@ Run once (manual trigger):
 Run as a long-lived scheduled process:
     python -m src.pipelines.ct_pipeline --scheduled
 """
+
 __all__ = []
 __author__ = "Diep Luong"
 
