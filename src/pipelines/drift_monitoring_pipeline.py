@@ -114,12 +114,6 @@ def drift_monitoring_pipeline(
 
 
 if __name__ == "__main__":
-    # schedule_seconds = int(SCHEDULE_HOURS * 3600)
-    # print(f"Drift monitoring pipeline starting — interval: {SCHEDULE_HOURS}h")
-    # while True:
-    #     drift_monitoring_pipeline()
-    #     print(f"Done. Next run in {SCHEDULE_HOURS}h...")
-    #     time.sleep(schedule_seconds)
     drift_monitoring_pipeline.serve(
         name="drift-monitor",
         schedule=Interval(timedelta(minutes=1)),  # for testing every 1 minute

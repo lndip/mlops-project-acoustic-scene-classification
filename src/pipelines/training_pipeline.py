@@ -14,7 +14,7 @@ from torch import save as pt_save, load as pt_load
 
 from src.training.training_module import TrainingModule
 from src.training.trainer import Trainer
-from src.pipelines.promotion_pipelines import promotion_pipeline
+from src.pipelines.promotion_pipeline import promotion_pipeline
 
 
 @task(retries=2, retry_delay_seconds=10)
@@ -89,7 +89,7 @@ def train_and_evaluate(
 
     # Testing
     test_metrics = trainer.test(test_loader)
-    mlflow.log_metrics({f"test_{k}": v for k, v in test_metrics.items()})
+    mlflow.log_metrics(test_metrics)
 
     run_id = mlflow.active_run().info.run_id
     model_uri = f"runs:/{run_id}/model/best_model"
