@@ -14,6 +14,9 @@ from torch.utils.data import Dataset
 from torchaudio import load
 from torchaudio.functional import resample
 
+from logging import getLogger
+logger = getLogger(__name__)
+
 
 class ASCDataset(Dataset):
     def __init__(
@@ -34,6 +37,10 @@ class ASCDataset(Dataset):
         metadata = read_csv(csv_path)
         self._split_metadata = metadata[metadata["split"] == split].reset_index(
             drop=True
+        )
+
+        logger.info(
+            f"Loaded {len(self._split_metadata)} samples for split '{split}'"
         )
 
     def __len__(

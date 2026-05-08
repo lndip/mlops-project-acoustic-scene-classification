@@ -86,7 +86,6 @@ def create_app():
         config = compose(config_name="inference_config")
 
     model = instantiate(config.inference.model_loader).load_with_fallback()
-    logging.info(f"Model loaded: {model}")
     inference_core = instantiate(config.inference.core)(model=model)
 
     # api endpoint
