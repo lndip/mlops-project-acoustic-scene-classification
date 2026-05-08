@@ -113,7 +113,7 @@ To skip promotion (experimental run):
 python -m src.pipelines.training_pipelines promote=false
 ```
 
-### 5. Deploy all services
+### 4. Deploy all services
 
 ```bash
 docker compose up --build
@@ -143,7 +143,7 @@ Tear down:
 docker compose down --volumes --rmi all
 ```
 
-### 6. Monitoring
+### 5. Monitoring
 
 **Prometheus** (http://localhost:9090) — useful PromQL queries:
 ```promql
@@ -179,7 +179,7 @@ mel_drift_window_size
 1. Add data source → Prometheus → URL: `http://prometheus:9090`
 2. Create dashboard panels using the queries above
 
-### 7. Continuous training (CT)
+### 6. Continuous training (CT)
 
 ```bash
 # one-shot check (manual trigger)
@@ -196,9 +196,7 @@ Full CT loop:
 2. Or: drift builds up in production → ct_pipeline detects → retrains → promotes
 3. Redeploy: `docker compose up --build`
 
----
-
-## CI
+### 7. Continuous integration (CI)
 
 GitHub Actions runs on every push / PR to `main`:
 - **lint**: `black --check src/ tests/`
