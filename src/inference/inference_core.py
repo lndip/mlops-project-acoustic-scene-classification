@@ -105,5 +105,10 @@ class InferenceCore(Module):
             audio = resample(audio, orig_freq=sr, new_freq=self._inference_sr)
         return audio
 
+    def update_model(self, model: Module):
+        self._model = model.to(self._device)
+        self._model.eval()
+        for param in self._model.parameters():
+            param.requires_grad = False
 
 # EOF

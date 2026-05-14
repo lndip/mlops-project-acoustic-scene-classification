@@ -85,8 +85,20 @@ def create_app():
     with initialize(config_path="../../settings", version_base=None):
         config = compose(config_name="inference_config")
 
-    model = instantiate(config.inference.model_loader).load_with_fallback()
+    model_loader = instantiate(config.inference.model_loader)
+    model_loader.model_uri = "models:/acoustic-scene-classifier@champion"
+    model_info = model_loader.get_model_info()
+    logging.info(f"Model info: {model_info}")
+
+    model = model_loader.load_with_fallback()
     inference_core = instantiate(config.inference.core)(model=model)
+
+    model_reloader = instantiate(config.inference.model_reloader)(
+        model_loader=model_loader,
+        inference_core=inference_core,
+        current_version=model_info["model_version"],
+    )
+    model_reloader.start()
 
     # api endpoint
     @app.route("/predict", methods=["POST"])

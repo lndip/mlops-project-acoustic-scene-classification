@@ -17,15 +17,26 @@ class ModelLoader:
     def __init__(
         self,
         mlflow_tracking_uri: str,
-        model_uri: str = "models:/acoustic-scene-classifier@champion",
     ):
         mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", mlflow_tracking_uri))
 
         self.client = mlflow.tracking.MlflowClient()
-        self.model_uri = model_uri
 
-        self.model_name = self._extract_model_name(model_uri)
-        self.model_alias = self._extract_model_alias(model_uri)
+    @property
+    def model_uri(self):
+        return self._model_uri
+
+    @model_uri.setter
+    def model_uri(self, uri: str):
+        self._model_uri = uri
+
+    @property
+    def model_name(self):
+        return self._extract_model_name(self.model_uri)
+
+    @property
+    def model_alias(self):
+        return self._extract_model_alias(self.model_uri)
 
     def _extract_model_name(self, uri: str):
         return uri.split(":/")[1].split("@")[0]

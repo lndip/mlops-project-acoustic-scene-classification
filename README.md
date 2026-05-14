@@ -58,7 +58,7 @@ new data / drift detected
 - `src/pipelines/ct_pipeline.py` — host-side watcher combining two signals:
   - Drift detected (`monitoring/drift.json`)
   - Data change (`dvc status train`)
-- 6-hour cooldown between retraining runs
+- Interval cooldown between retraining runs
 
 ---
 
@@ -194,7 +194,7 @@ The watcher checks drift and data change signals. If either is active and the co
 Full CT loop:
 1. Add new audio → `dvc repro gold` → ct_pipeline detects data change → retrains → promotes
 2. Or: drift builds up in production → ct_pipeline detects → retrains → promotes
-3. Redeploy: `docker compose up --build`
+3. Reloading mechanism to check if there is new model version, if yes, update model automatically
 
 ### 7. Continuous integration (CI)
 

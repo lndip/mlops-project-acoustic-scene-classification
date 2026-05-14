@@ -19,7 +19,10 @@ inference:
   model_loader:
     _target_: "src.inference.ModelLoader"
     mlflow_tracking_uri: "http://localhost:5000"
-    model_uri: "models:/acoustic-scene-classifier@champion"
+
+  model_reloader:
+    _partial_: yes
+    _target_: "src.inference.ModelReloader"
 
 data:
   inference_dir: "${hydra:runtime.cwd}/data/local/audio"
