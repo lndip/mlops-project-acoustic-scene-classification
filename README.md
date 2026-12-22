@@ -2,6 +2,8 @@
 
 MLOps project on Acoustic Scene Classification (ASC) using the [TAU Urban Acoustic Scenes 2020 Mobile](https://dcase.community/challenge2020/task1) dataset.
 
+<img src="docs/mlops.png" alt="Architecture diagram">
+
 ## Tech stack
 
 | Concern | Tool |
